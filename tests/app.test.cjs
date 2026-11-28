@@ -28,9 +28,10 @@ class Element {
   focus() { this.focused = true; }
 }
 
-function setup(action = '/participant', radioID = false) {
+function setup(action = '/participant', radioID = false, cookie = '') {
   const form = new Element();
   form.attributes.action = action;
+  form.action = new URL(action, 'http://127.0.0.1:8080').href;
   form.dataset.radioidEnabled = String(radioID);
   form.elements = Object.fromEntries(['callsign', 'name', 'city', 'state', 'country', 'notes', 'operator_notes', 'csrf', 'radioid_revision', 'radioid_edited'].map(name => [name, new Element()]));
   form.elements.csrf.value = 'test-token';
@@ -49,9 +50,14 @@ function setup(action = '/participant', radioID = false) {
   const timers = new Map();
   let timerID = 0;
   vm.runInNewContext(localeSource + source, {
-    AbortController, URLSearchParams,
+    AbortController, URL, URLSearchParams,
+    FormData: class {
+      constructor(form) { this.form = form; }
+      get(name) { return this.form.elements[name]?.value ?? null; }
+    },
     window,
     document: {
+      cookie,
       documentElement: {dataset: {}},
       querySelectorAll(selector) {
         if (selector === '[data-lookup]') return [input];
@@ -250,6 +256,19 @@ test('attachment downloads remain usable without a page navigation', () => {
     assert.equal(h.button.disabled, false);
     assert.equal(h.form.dataset.submitting, undefined);
   }
+});
+
+test('Android data downloads pass the existing form to the native file export', () => {
+  const h = setup('/data/recovery', false, 'qsobook-language=en; qsobook-android=1');
+  h.form.setAttribute('data-download', 'true');
+  h.form.elements.name.value = 'pre-restore-demo.db';
+  const prompts = [];
+  h.window.prompt = (message, value) => prompts.push({message, form: JSON.parse(value)});
+  assert.equal(h.form.emit('submit').defaultPrevented, true);
+  assert.deepEqual(prompts, [{
+    message: 'qsobook:download',
+    form: {path: '/data/recovery', csrf: 'test-token', name: 'pre-restore-demo.db'}
+  }]);
 });
 
 test('entry forms keep permanent notes separate from listening notes', async () => {

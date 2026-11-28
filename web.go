@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-//go:embed templates/*.html static/* locales/*.json LICENSE docs/THIRD_PARTY_NOTICES.txt
+//go:embed templates/*.html static/* locales/*.json LICENSE docs/THIRD_PARTY_NOTICES.txt docs/privacy.html
 var assets embed.FS
 
 type App struct {
@@ -157,6 +157,16 @@ func newApp(store *Store, loc *time.Location) (*App, error) {
 			return
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Write(data)
+	})
+	a.mux.HandleFunc("GET /privacy", func(w http.ResponseWriter, r *http.Request) {
+		data, err := assets.ReadFile("docs/privacy.html")
+		if err != nil {
+			a.fail(w, r, err)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Language", "pt-BR")
 		w.Write(data)
 	})
 	a.mux.HandleFunc("GET /license", func(w http.ResponseWriter, r *http.Request) {

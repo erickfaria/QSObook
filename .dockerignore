@@ -18,6 +18,7 @@
 !migrations/*.sql
 !docs/
 !docs/THIRD_PARTY_NOTICES.txt
+!docs/privacy.html
 
 !static/*.svg
 !static/vendor/atkinson/
@@ -27,3 +28,6 @@
 
 # Build the runtime executable without sending Go unit tests to the builder.
 /*_test.go
+
+# The Android JNI entry point is built by Gradle.
+/notebook_android.go

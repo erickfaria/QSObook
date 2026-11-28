@@ -48,6 +48,8 @@ A white light theme with restrained pastel accents, a dark theme, two-column ent
 
 <img src="docs/screenshots/qso-workspace-mobile.png" alt="QSO mode on a phone, with an unconfirmed entry and a live participant list" width="396">
 
+An experimental [Android build](android/README.md) runs the same notebook on the device with its own private SQLite file. The Android project builds an installable test APK and an unsigned release App Bundle.
+
 The original SVG logo and home marker are project artwork. **Atkinson Hyperlegible**, bundled locally in regular and bold under SIL OFL 1.1, supplies application and map-control typography. Both font files total about 47 KB. There are no remote font requests, proprietary font files or new runtime packages. Country labels are embedded Unicode CLDR data under Unicode License V3; no country table is added to SQLite. Sources, pinned revisions and licenses are in [third-party notices](docs/THIRD_PARTY_NOTICES.txt).
 
 ## A small home screen and a cached map

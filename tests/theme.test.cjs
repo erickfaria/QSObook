@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/theme.js'), 'utf8');
 
-function theme(saved, unavailable = false) {
+function theme(saved, unavailable = false, cookies = {}) {
   let onReady, onChange, onSystemChange;
   const root = {dataset: {}};
   const picker = {parentElement: {hidden: true}, addEventListener(_, callback) { onChange = callback; }};
@@ -16,7 +16,14 @@ function theme(saved, unavailable = false) {
   };
   vm.runInNewContext(source, {
     window: {matchMedia: () => system}, localStorage: storage,
-    document: {documentElement: root, addEventListener(_, callback) { onReady = callback; }, getElementById: () => picker}
+    document: {
+      documentElement: root, addEventListener(_, callback) { onReady = callback; }, getElementById: () => picker,
+      get cookie() { return Object.entries(cookies).map(([key, value]) => key + '=' + value).join('; '); },
+      set cookie(value) {
+        const [key, setting] = value.split(';')[0].split('=');
+        cookies[key] = setting;
+      }
+    }
   });
   onReady();
   return {root, picker, system, saved: () => saved, change(value) { picker.value = value; onChange(); }, systemChange(value) { system.matches = value; onSystemChange(); }};
@@ -49,4 +56,13 @@ test('blocked browser storage does not prevent switching themes', () => {
   assert.equal(h.root.dataset.theme, 'light');
   h.change('dark');
   assert.equal(h.root.dataset.theme, 'dark');
+});
+
+test('Android restores the chosen theme when its loopback port changes', () => {
+  const cookies = {'qsobook-android': '1'};
+  const h = theme(null, true, cookies);
+  h.change('light');
+  assert.equal(theme(null, true, cookies).root.dataset.theme, 'light');
+  h.change('system');
+  assert.equal(theme(null, true, cookies).root.dataset.theme, 'dark');
 });
