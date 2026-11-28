@@ -1,17 +1,28 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNotebookSessionWrapsTheSharedHTTPApplication(t *testing.T) {
 	const authority = "127.0.0.1:35325"
 	const secret = "synthetic-session-key"
-	app := testApp(t)
+	store, err := openStore(context.Background(), filepath.Join(t.TempDir(), "notebook.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.db.Close() })
+	app, err := newApp(store, time.UTC)
+	if err != nil {
+		t.Fatal(err)
+	}
 	handler := withNotebookSession(authority, secret, app)
 	for _, tc := range []struct {
 		name, host, cookie string

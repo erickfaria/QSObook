@@ -157,9 +157,9 @@ Open **Preferences → Data** for consistent SQLite backups, validated restorati
 
 ## Continuous integration
 
-[GitHub Actions](https://github.com/erickfaria/QSObook/actions/workflows/ci.yml) validates pull requests targeting `main`, pushes to `main` and manual runs. The workflow checks Go formatting, pinned module integrity, Go tests, `go vet`, JavaScript syntax/regressions and native Linux AMD64/ARM64 builds with CGO disabled. It also builds the Docker image and smoke-tests Compose on each architecture, including non-root execution, local port binding, writes, repeated submissions and persistence after container recreation. It also checks that validation does not modify tracked sources.
+[GitHub Actions](https://github.com/erickfaria/QSObook/actions/workflows/ci.yml) validates pull requests targeting `main`, pushes to `main` and manual runs. The workflow checks Go formatting, pinned module integrity, Go tests, `go vet`, JavaScript syntax, Android browser checks and native Linux AMD64/ARM64 builds with CGO disabled. On each architecture it validates the Compose profiles and runs the built image with `-version`. The [Android workflow](.github/workflows/android.yml) publishes the APK and unsigned AAB as build artifacts and runs the offline notebook check on an emulator.
 
-CI and Docker use the security-patched Go 1.27.4 compiler, while `go.mod` retains its Go 1.24.4 minimum. CI checks reachable vulnerabilities with pinned `govulncheck` v1.9.0 and uses Node.js 24 solely for the built-in JavaScript test runner, without npm packages. Official setup actions are pinned to full commit IDs; the workflow token has read-only repository contents access and checkout credentials are not persisted. CI uses temporary test databases and fake map providers, never personal data or public geocoding requests. Native ARM64 CI complements deployment testing on a Raspberry Pi with Debian.
+CI and Docker use the security-patched Go 1.27.4 compiler, while `go.mod` retains its Go 1.24.4 minimum. CI checks reachable vulnerabilities with pinned `govulncheck` v1.9.0 and uses Node.js 24 for JavaScript syntax checks and the built-in test runner, without npm packages. Official setup actions are pinned to full commit IDs; the workflow token has read-only repository contents access and checkout credentials are not persisted. CI uses temporary test databases with fictitious data. Native ARM64 CI complements deployment testing on a Raspberry Pi with Debian.
 
 ## Tests
 
@@ -169,15 +169,11 @@ CGO_ENABLED=0 go vet ./...
 git diff --check
 ```
 
-Tests use temporary databases and fictitious data. RadioID and map tests use local HTTP providers, never public lookup services. They cover persistence, validation, historical snapshots, independent notes, rollback, concurrent confirmation, callsign reuse, round lifecycle/QRT, stale actions, map opt-in, geographic-only requests, local/negative caches, rate limits, provider failures, HTTP security and migrations from earlier schemas. Automated map tests use local HTTP providers, never public geocoding services. Migration tests verify that records and links survive, failures roll back and removed participation IDs stay unused after reopening the database.
-
-JavaScript tests optionally use Node.js and its built-in test runner:
+The Go test checks that the Android session credential guards the shared HTTP application and preserves CSRF validation. The JavaScript checks exercise Android file export and theme persistence. Run the [Android smoke test](android/README.md#build) on a dedicated emulator or use the manual record checklist below.
 
 ```sh
-node --test tests/*.test.cjs
+node --test android/tests/*.test.cjs
 ```
-
-No npm packages are required. The tests run local/RadioID lookup and form behavior against a simulated DOM with controlled requests and timers, and verify translated browser messages, theme persistence, system changes and unavailable browser storage. They do not replace real browser testing.
 
 To keep development caches and temporary files inside the repository:
 
@@ -205,27 +201,26 @@ Use a separate test database, never a personal notebook:
 6. In **My location**, save without map consent: no provider should be contacted. Opt in, save a city and confirm a contact there. Reload Home to check cache reuse, the house and local mode/band filters. Test offline/provider failure without losing contacts.
 7. Download a backup, validate its restoration preview, cancel, and test Trash/restore plus ADIF preview on the disposable notebook. Existing sessions, QRT, links and historical notes should survive upgrades through schema 8.
 
-8. Confirm RadioID is initially off. Its automated tests use simulated providers. For a deliberate manual external check, enable it under Preferences and press Enter on a callsign you intend to save. Edit a returned value, save, look up again and verify the correction survives. Disable the option to return to local-only lookup.
+8. Confirm RadioID is initially off. For a deliberate manual external check, enable it under Preferences and press Enter on a callsign you intend to save. Edit a returned value, save, look up again and verify the correction survives. Disable the option to return to local-only lookup.
 
-Automated geographic and RadioID tests use fake local providers. Public map services should only be exercised manually and sparingly in accordance with their policies. Hosted ARM64 CI complements physical Raspberry Pi testing.
+Public map services should only be exercised manually and sparingly in accordance with their policies. Hosted ARM64 CI complements physical Raspberry Pi testing.
 
 ## Structure and maintenance
 
 ```text
 *.go                       one Go package: HTTP, SQLite and notebook workflows
-*_test.go                  Go regressions, including historical migrations
+notebook_session_test.go   Android session and shared HTTP checks
 locales/                   local UI translations and country labels
 migrations/                versioned SQL schema
 templates/                 HTML interface
 static/                    CSS, JavaScript and locally licensed assets
-tests/*.test.cjs            JavaScript regressions using built-in modules
-tests/container_smoke.py    disposable container integration checks
+android/                   Android app, tests and Play release material
 Dockerfile / compose*.yaml  container build and deployment profiles
 .github/workflows/         native CI and manual release publication
 docs/                      installation, data, architecture and current screenshots
 ```
 
-Keep Go tests beside the code they exercise. Tests for older database schemas protect supported upgrades; retain them while those migrations remain supported. Before removing a screenshot or translation, check its references in both the repository and the Wiki. Historical beta notes and screenshots remain available in Git tags and Releases; [INSTALL.md](docs/INSTALL.md) is the maintained deployment guide, with [BETA.md](docs/BETA.md) retained for older links. Go unit tests are excluded from the Docker build context.
+Keep Go tests beside the code they exercise. Before removing a screenshot or translation, check its references in both the repository and the Wiki. Historical beta notes and screenshots remain available in Git tags and Releases; [INSTALL.md](docs/INSTALL.md) is the maintained deployment guide, with [BETA.md](docs/BETA.md) retained for older links. Go unit tests are excluded from the Docker build context.
 
 The only direct Go dependency is `modernc.org/sqlite v1.36.3`, a BSD-3-Clause SQLite driver without CGO. Transitive dependencies are pinned in `go.mod`/`go.sum`. See [architecture](docs/ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Changes use maintainer review; the application itself does not perform Git operations.
 
