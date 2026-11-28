@@ -37,6 +37,10 @@ def nativeSources = fileTree(repo) {
     exclude '*_test.go'
 }
 
+def goVersion = providers.exec {
+    commandLine 'go', 'version'
+}.standardOutput.asText.map { it.trim() }
+
 androidComponents {
     def ndk = sdkComponents.ndkDirectory
     onVariants(selector().all()) { variant ->
@@ -46,6 +50,7 @@ androidComponents {
             repository.set(repo)
             ndkDirectory.set(ndk)
             ndkVersion.set(android.ndkVersion)
+            toolchainVersion.set(goVersion)
             minApi.set(variant.minSdk.apiLevel)
             version.set(android.defaultConfig.versionName)
             revision.set(providers.gradleProperty('qsobookRevision').orElse('unknown'))
@@ -62,6 +67,7 @@ abstract class BuildNotebook extends DefaultTask {
     @Internal abstract DirectoryProperty getRepository()
     @Internal abstract DirectoryProperty getNdkDirectory()
     @Input abstract Property<String> getNdkVersion()
+    @Input abstract Property<String> getToolchainVersion()
     @Input abstract Property<Integer> getMinApi()
     @Input abstract Property<String> getVersion()
     @Input abstract Property<String> getRevision()
