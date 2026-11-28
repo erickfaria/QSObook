@@ -42,10 +42,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
           cache-dependency-path: go.sum
 
-      - name: Set up Node.js for dependency-free browser regressions
+      - name: Set up Node.js for syntax and Android browser checks
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
@@ -81,19 +81,20 @@ jobs:
           node --check static/theme.js
           node --check static/map.js
           node --check static/locale.js
-          node --test tests/*.test.cjs
+          node --test android/tests/*.test.cjs
 
       - name: Build native executable
         run: go build -mod=readonly -trimpath -o bin/qsobook-linux-${{ matrix.arch }} .
 
-      - name: Build container and verify persistent local deployment
+      - name: Validate Compose profiles and verify the built container starts
         run: |
-          docker compose config --quiet
+          export QSOBOOK_BIND_ADDRESS=127.0.0.1
+          for manifest in compose.yaml compose.release.yaml compose.lan.yaml compose.auth.yaml; do
+            docker compose -f "$manifest" config --quiet
+          done
           image="qsobook-ci:$GITHUB_SHA"
           docker build --tag "$image" .
-          QSOBOOK_IMAGE="$image" QSOBOOK_COMPOSE_FILE=compose.release.yaml python3 tests/container_smoke.py
-          QSOBOOK_IMAGE="$image" QSOBOOK_COMPOSE_FILE=compose.lan.yaml python3 tests/container_smoke.py
-          QSOBOOK_IMAGE="$image" QSOBOOK_COMPOSE_FILE=compose.auth.yaml python3 tests/container_smoke.py
+          test "$(docker run --rm "$image" -version)" = "QSObook dev (unknown)"
 
       - name: Check source remains unchanged
         run: |

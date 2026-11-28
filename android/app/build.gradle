@@ -1,0 +1,110 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+android {
+    namespace = 'io.github.erickfaria.qsobook'
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
+    ndkVersion = '28.2.13676358'
+
+    defaultConfig {
+        applicationId = 'io.github.erickfaria.qsobook'
+        minSdk = 26
+        targetSdk = 36
+        testInstrumentationRunner = 'io.github.erickfaria.qsobook.NotebookSmoke'
+        versionCode = providers.gradleProperty('qsobookVersionCode').orElse('1').get().toInteger()
+        versionName = providers.gradleProperty('qsobookVersionName').orElse('0.1.0-dev').get()
+        ndk.abiFilters 'arm64-v8a', 'x86_64'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+def repo = rootProject.projectDir.parentFile
+def nativeSources = fileTree(repo) {
+    include '*.go', 'go.mod', 'go.sum', 'LICENSE', 'docs/THIRD_PARTY_NOTICES.txt', 'docs/privacy.html'
+    include 'locales/**', 'migrations/**', 'static/**', 'templates/**'
+    exclude '*_test.go'
+}
+
+def goVersion = providers.exec {
+    commandLine 'go', 'version'
+}.standardOutput.asText.map { it.trim() }
+
+androidComponents {
+    def ndk = sdkComponents.ndkDirectory
+    onVariants(selector().all()) { variant ->
+        def title = variant.name.capitalize()
+        def buildGo = tasks.register("build${title}Notebook", BuildNotebook) {
+            sources.from(nativeSources)
+            repository.set(repo)
+            ndkDirectory.set(ndk)
+            ndkVersion.set(android.ndkVersion)
+            toolchainVersion.set(goVersion)
+            minApi.set(variant.minSdk.apiLevel)
+            version.set(android.defaultConfig.versionName)
+            revision.set(providers.gradleProperty('qsobookRevision').orElse('unknown'))
+            libraries.set(layout.buildDirectory.dir("generated/notebook/${variant.name}"))
+        }
+        variant.sources.jniLibs.addGeneratedSourceDirectory(buildGo, BuildNotebook::getLibraries)
+    }
+}
+
+abstract class BuildNotebook extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSources()
+
+    @Internal abstract DirectoryProperty getRepository()
+    @Internal abstract DirectoryProperty getNdkDirectory()
+    @Input abstract Property<String> getNdkVersion()
+    @Input abstract Property<String> getToolchainVersion()
+    @Input abstract Property<Integer> getMinApi()
+    @Input abstract Property<String> getVersion()
+    @Input abstract Property<String> getRevision()
+    @OutputDirectory abstract DirectoryProperty getLibraries()
+
+    @Inject abstract org.gradle.process.ExecOperations getExecOperations()
+
+    @TaskAction
+    void build() {
+        def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+        def host = os.contains('linux') ? 'linux-x86_64' : os.contains('mac') ? 'darwin-x86_64' : null
+        if (host == null) {
+            throw new GradleException('Building the Go notebook requires Linux or macOS.')
+        }
+
+        def bin = ndkDirectory.dir("toolchains/llvm/prebuilt/${host}/bin").get().asFile
+        def targets = [
+            'arm64-v8a': ['arm64', 'aarch64-linux-android'],
+            'x86_64': ['amd64', 'x86_64-linux-android']
+        ]
+        targets.each { abi, target ->
+            def lib = libraries.file("${abi}/libqsobook.so").get().asFile
+            lib.parentFile.mkdirs()
+            execOperations.exec {
+                workingDir repository.get().asFile
+                environment 'GOOS', 'android'
+                environment 'GOARCH', target[0]
+                environment 'CGO_ENABLED', '1'
+                environment 'GOTOOLCHAIN', 'local'
+                environment 'GOTELEMETRY', 'off'
+                environment 'CC', new File(bin, "${target[1]}${minApi.get()}-clang").absolutePath
+                commandLine 'go', 'build', '-mod=readonly', '-trimpath', '-buildmode=c-shared',
+                    "-ldflags=-s -w -X main.appVersion=${version.get()} -X main.appRevision=${revision.get()}",
+                    '-o', lib.absolutePath, '.'
+            }
+            // c-shared also emits a C header. The JNI entry point is in Go.
+            new File(lib.parentFile, 'libqsobook.h').delete()
+        }
+    }
+}

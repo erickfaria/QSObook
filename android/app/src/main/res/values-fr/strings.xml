@@ -1,0 +1,6 @@
+<resources>
+    <string name="opening">Ouverture de votre carnet…</string>
+    <string name="open_failed">Impossible d’ouvrir le carnet. Fermez l’application puis réessayez.</string>
+    <string name="export_failed">Impossible d’enregistrer l’exportation. Revenez dans Données puis réessayez.</string>
+    <string name="export_saved">Fichier enregistré.</string>
+</resources>

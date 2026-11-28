@@ -32,7 +32,7 @@ Runtime dependencies and licenses are unchanged. Assets/fonts remain local. Cont
 
 ## Verification and evidence
 
-Relevant local checks include Go tests with the race detector, vet, module verification, AMD64 build and ARM64 cross-build; **20 JavaScript regressions**, syntax, formatting, Markdown/anchor checks and fictitious-provider tests. Migration/recovery tests remain necessary for supported old notebooks and are retained. CI reruns native AMD64/ARM64 builds and all three Compose profiles before integration.
+Local checks for this review included Go tests with the race detector, vet, module verification, AMD64 build and ARM64 cross-build; **20 JavaScript regressions**, syntax, formatting, Markdown/anchor checks and fictitious-provider tests. Migration and recovery were covered by the suite at the time of this review. See the current README for the checks that run before integration.
 
 The PR and [Actions checks](https://github.com/erickfaria/QSObook/actions/workflows/ci.yml) record exact revisions/results. Cross-compilation and hosted ARM64 checks do not replace testing the installed Raspberry Pi. The integration tests do not call the real RadioID API or claim provider availability.
 

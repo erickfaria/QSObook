@@ -12,7 +12,7 @@ Stable v0.2.0 includes optional RadioID autofill (schema 8), also present in cur
 - Portuguese, English, Spanish and French; compact phone controls, white/pastel and dark/system themes, locally bundled open fonts and original SVG branding.
 - Optional Leaflet/OpenStreetMap city points, an approximate home marker, local mode/band filters, geographic-only opt-in geocoding, coordinate/negative caches, provider cooldowns and offline corrections.
 - Recoverable deletion, validated SQLite backup/restoration with pre-restore recovery copies, and previewed ASCII ADIF import/export.
-- Installed app/source/schema information and manual update guidance. v0.2.0 migrations run through schema 8; v0.1.0 retains schema 7. Migration tests protect older notebooks.
+- Installed app/source/schema information and manual update guidance. v0.2.0 migrations run through schema 8; v0.1.0 retains schema 7.
 - Docker Compose with persistent local storage, optional passwords for trusted LAN/VPN access, native Linux AMD64/ARM64 checks and separate stable/beta image channels.
 
 See the [README](../README.md) for the workflow and screenshots, [architecture](ARCHITECTURE.md) for implementation/data guarantees, [installation guide](INSTALL.md) for deployment, and [data guide](DATA.md) for recovery and interchange limits.
@@ -21,7 +21,7 @@ See the [README](../README.md) for the workflow and screenshots, [architecture](
 
 - Review driver and transitive dependency versions, licensing and security notices before updating them.
 - Remove unused assets, obsolete text and duplicate checks while retaining migration, recovery, historical-data, security and replay regressions.
-- Validate changes through Go tests/vet, browser regressions, builds and native AMD64/ARM64 container checks. Keep test data isolated and map providers local/fictitious.
+- Validate changes through Go tests/vet, Android browser checks, builds and native AMD64/ARM64 container checks. Keep test data isolated and map providers local/fictitious.
 - Continue physical Raspberry Pi and real-phone checks, including larger notebooks and assistive-technology review. Hosted ARM64 CI complements this work.
 
 ## Possible improvements

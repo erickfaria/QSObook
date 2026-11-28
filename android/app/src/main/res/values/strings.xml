@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name" translatable="false">QSObook</string>
+    <string name="opening">Opening your notebook…</string>
+    <string name="open_failed">The notebook could not be opened. Close the app and try again.</string>
+    <string name="export_failed">The export could not be saved. Return to Data and try again.</string>
+    <string name="export_saved">Export saved.</string>
+</resources>

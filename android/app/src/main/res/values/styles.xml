@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.QSObook" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F9FBFA</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#3D6551</item>
+    </style>
+</resources>

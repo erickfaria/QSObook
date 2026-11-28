@@ -73,7 +73,7 @@ func run() error {
 	if err := app.configureMap(*tiles, *geocoder); err != nil {
 		return err
 	}
-	server := &http.Server{Addr: *addr, Handler: app, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	server := newNotebookHTTPServer(*addr, app)
 	listener, err := net.Listen("tcp", *addr)
 	if err != nil {
 		return err
@@ -102,6 +102,18 @@ func run() error {
 		return nil
 	}
 	return err
+}
+
+func newNotebookHTTPServer(address string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              address,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
 }
 
 // Containers need an internal bridge listener. This explicit opt-in does not

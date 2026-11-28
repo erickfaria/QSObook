@@ -158,7 +158,7 @@ The workflow creates a GitHub provenance attestation for the multi-architecture 
 gh attestation verify "oci://$(cat image-digest.txt)" --repo erickfaria/QSObook
 ```
 
-This verifies a recorded build identity; it is not a vulnerability-free guarantee or an external security audit. CI uses supported Go 1.27.3 and pinned `govulncheck` v1.9.0 to reject reachable Go vulnerabilities. Embedded upstream components and operational security still require maintenance. Release validation uses hosted native ARM64 tests and real containers. The maintainer has reported successful beta-5 use on a Raspberry Pi; each deployment should still verify its own records, map and backup flows.
+This verifies a recorded build identity; it is not a vulnerability-free guarantee or an external security audit. CI uses supported Go 1.27.4 and pinned `govulncheck` v1.9.0 to reject reachable Go vulnerabilities. Embedded upstream components and operational security still require maintenance. Release validation uses hosted native ARM64 tests and real containers. The maintainer has reported successful beta-5 use on a Raspberry Pi; each deployment should still verify its own records, map and backup flows.
 
 ## Building from source instead
 

@@ -31,7 +31,7 @@ Use clear English commit messages describing intent. No additional contribution 
 
 Prefer the Go standard library, idiomatic names, `gofmt`, explicit errors, parameterized SQL and behavior-focused tests. Justify dependencies and their impact on ARM64, licensing and CGO. Do not incidentally change the module path or declared Go version.
 
-Run `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...` and `CGO_ENABLED=0 go build -o bin/qsobook .`. Use temporary databases and fictitious records; tests must not depend on external services or touch real data. Changes affecting portability must verify Linux ARM64 and state environment limitations. See the README for repository-local caches. HTTP tests use `httptest`, without persistent services. Optional JavaScript checks use `node --test tests/*.test.cjs` and built-in modules only.
+Run `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...` and `CGO_ENABLED=0 go build -o bin/qsobook .`. Use temporary databases and fictitious records; tests must not depend on external services or touch real data. Changes affecting portability must verify Linux ARM64 and state environment limitations. See the README for repository-local caches. HTTP tests use `httptest`, without persistent services. Optional JavaScript checks use `node --test android/tests/*.test.cjs` and built-in modules only.
 
 For documentation, review clarity, relative links and screenshots, then run `git diff --check`. Preserve `go.mod`, `go.sum`, SQL, static assets and required synthetic fixtures. SQLite exceptions under `testdata/` do not authorize personal data.
 
@@ -39,7 +39,7 @@ Do not install tools or change host services/configuration without authorization
 
 ## Continuous integration
 
-Pull requests to `main` and pushes to `main` run `.github/workflows/ci.yml` on native Linux AMD64 and ARM64 runners. Both jobs must pass before merging: Go formatting, module verification, Go tests/vet, JavaScript syntax/tests and the native build. Use the supported Go compiler pinned in the workflow; `go.mod` records the minimum supported language/toolchain version, not the CI compiler pin. Node.js 24 is only a test tool and requires no npm packages. Keep tests isolated and use fake local geographic providers. Do not call public map, geocoding or RadioID services from tests/CI. RadioID tests inject a local HTTP provider; retain consent, cache, manual-correction, pending-retry and historical-snapshot checks.
+Pull requests to `main` and pushes to `main` run `.github/workflows/ci.yml` on native Linux AMD64 and ARM64 runners. Both jobs must pass before merging: Go formatting, module verification, Go tests/vet, JavaScript syntax, Android browser checks, native builds and Compose configuration validation. Use the supported Go compiler pinned in the workflow; `go.mod` records the minimum supported language/toolchain version, not the CI compiler pin. Node.js 24 runs syntax checks and tests without npm packages. Keep tests isolated and use fake local geographic providers. Do not call public map, geocoding or RadioID services from tests/CI.
 
 ## Protected main branch
 
@@ -53,6 +53,6 @@ Official references: [rulesets](https://docs.github.com/en/repositories/configur
 
 ## Documentation and releases
 
-Write documentation for the final implemented behavior and distinguish current source from published images. Stable v0.2.0 and current source use schema 8; previous v0.1.0 uses schema 7 and cannot reopen an upgraded notebook. Keep README, installation/source-build instructions, data compatibility, security, release notes and the Wiki aligned. Validate relative links, anchors and screenshot references before removing files. Older migration tests protect supported notebook upgrades and are not obsolete by age. Keep third-party files/licenses unchanged unless intentionally updating that dependency.
+Write documentation for the final implemented behavior and distinguish current source from published images. Stable v0.2.0 and current source use schema 8; previous v0.1.0 uses schema 7 and cannot reopen an upgraded notebook. Keep README, installation/source-build instructions, data compatibility, security, release notes and the Wiki aligned. Validate relative links, anchors and screenshot references before removing files. Keep third-party files/licenses unchanged unless intentionally updating that dependency.
 
 Record unreleased features in `docs/RELEASE_NOTES.md`. Merging to main runs CI; it does not publish an image or deploy to a user's machine. Publication uses the separate manual release workflow after selecting a new immutable version and reviewing its notes/upgrade instructions. Never overwrite a published release or use volume deletion as an update procedure.
