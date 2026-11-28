@@ -79,7 +79,7 @@ func expectedSignature(ctx context.Context, version int) (string, error) {
 // Inspect without executing uploaded SQL, before allowing known migrations.
 // Only exact application schemas 5 through 8 are supported by the restore UI.
 func validateBackup(ctx context.Context, path string) error {
-	db, err := sql.Open("sqlite", sqliteFileURI(path)+"?mode=ro&_pragma=query_only(1)&_pragma=trusted_schema(0)")
+	db, err := sql.Open("sqlite", sqliteFileURI(path)+notebookReadOnlyOptions)
 	if err != nil {
 		return errBackupInvalid
 	}

@@ -57,8 +57,21 @@ public final class NotebookSmoke extends Instrumentation {
                     })()
                     """.formatted(callsign));
             waitFor(activity, "document.body.innerText.includes('" + callsign + "')");
-            evaluate(activity, "location.assign('/history')");
+            evaluate(activity, "location.assign('/history?q=" + callsign + "')");
             waitFor(activity, "location.pathname === '/history' && document.body.innerText.includes('" + callsign + "')");
+            evaluate(activity, "location.assign('/data')");
+            waitFor(activity, "!!document.querySelector('form[action=\"/data/backup\"]')");
+            evaluate(activity, """
+                    (() => {
+                      const form = document.querySelector('form[action="/data/backup"]');
+                      const body = new URLSearchParams(new FormData(form));
+                      fetch(form.action, {method: 'POST', body}).then(async response => {
+                        const signature = new TextDecoder().decode((await response.arrayBuffer()).slice(0, 15));
+                        window.smokeBackupOK = response.ok && signature === 'SQLite format 3';
+                      }).catch(() => { window.smokeBackupOK = false; });
+                    })()
+                    """);
+            waitFor(activity, "window.smokeBackupOK === true");
             evaluate(activity, "location.assign('/privacy')");
             waitFor(activity, "location.pathname === '/privacy' && document.title.includes('privacidade')");
             result.putString("stream", "\nQSObook smoke passed on Android\n");

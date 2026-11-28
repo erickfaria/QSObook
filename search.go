@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"database/sql/driver"
 	"errors"
 	"net/http"
 	"net/url"
@@ -10,16 +9,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
-
-	"modernc.org/sqlite"
 )
-
-func init() {
-	sqlite.MustRegisterDeterministicScalarFunction("qsobook_fold", 1, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
-		value, _ := args[0].(string)
-		return foldSearch(value), nil
-	})
-}
 
 // Latin accents used by the four UI languages, plus decomposed combining marks.
 // Values in the database are never normalized or rewritten.

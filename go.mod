@@ -2,7 +2,10 @@ module github.com/erickfaria/QSObook
 
 go 1.24.4
 
-require modernc.org/sqlite v1.36.3
+require (
+	github.com/mattn/go-sqlite3 v1.14.53
+	modernc.org/sqlite v1.36.3
+)
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect

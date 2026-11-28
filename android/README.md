@@ -1,6 +1,6 @@
 # QSObook for Android
 
-The Android app packages the same Go notebook, SQLite schema and mobile web interface as the Docker distribution. You can register contacts and stations, work with roundtables, search history, manage the trash and use backups or ADIF without a server. Maps and RadioID retain their existing opt-in behavior. Network-dependent lookups run while the app process is available.
+The Android app packages the same Go notebook, SQLite schema and mobile web interface as the Docker distribution. Android uses the CGo SQLite driver to work with the app sandbox. Linux and Docker retain their pure-Go driver. You can register contacts and stations, work with roundtables, search history, manage the trash and use backups or ADIF without a server. Maps and RadioID retain their existing opt-in behavior. Network-dependent lookups run while the app process is available.
 
 The notebook runs inside the Android process and listens on a temporary loopback port. A per-process session credential restricts access to the app's WebView. The database and pre-restore copies live in app-private storage excluded from Android system backups. Copy a full backup to a location you control before uninstalling. Android uses the device's time zone when the process starts. Use **Preferences → Data** to transfer a full SQLite backup between Android and Docker, or use ADIF to exchange contacts.
 
@@ -21,7 +21,7 @@ The test APK supports Android 8.0 and later on ARM64 and x86-64. It uses the pac
 2. Export an ADIF file and a full backup using the Android file picker. Preview the ADIF, then restore a known test backup and download the resulting pre-restore copy. Check that Docker can open the full backup and that Android can restore a backup produced by Docker.
 3. Verify theme and language preferences after a cold launch. Check optional maps and RadioID with network access and verify the notebook remains usable in airplane mode.
 
-To run the automated WebView smoke test on a dedicated emulator, turn on airplane mode and run `./gradlew :app:connectedDebugAndroidTest`. The smoke test creates a fictitious QSO and verifies that it appears in History and that the privacy page opens. The Android workflow also runs this test on an emulator.
+To run the automated WebView smoke test on a dedicated emulator, turn on airplane mode and run `./gradlew :app:connectedDebugAndroidTest`. The smoke test creates a fictitious QSO and verifies that search finds it, a full SQLite backup downloads and the privacy page opens. The Android workflow also runs this test on an emulator.
 
 ## Prepare a Google Play build
 

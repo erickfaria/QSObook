@@ -13,8 +13,6 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
-
-	_ "modernc.org/sqlite"
 )
 
 //go:embed migrations/001_initial.sql
@@ -106,7 +104,7 @@ func openStore(ctx context.Context, path string) (*Store, error) {
 		return nil, err
 	}
 	u := url.URL{Scheme: "file", Path: path}
-	db, err := sql.Open("sqlite", u.String()+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
+	db, err := sql.Open("sqlite", u.String()+notebookWriteOptions)
 	if err != nil {
 		return nil, err
 	}

@@ -6,9 +6,11 @@ A Go monolith: browser → `net/http` → `html/template` / SQLite operations �
 
 ## SQLite driver and dependencies
 
-`modernc.org/sqlite v1.36.3` is a BSD-3-Clause `database/sql` driver, a Go port of SQLite 3.49.0 without CGO, with documented Linux ARM64 support. It requires Go 1.23 and preserves the project declaration of Go 1.24.4. The standard library does not provide a SQLite driver. This choice avoids a C compiler and a system SQLite installation at the cost of a larger module tree and first compilation.
+Linux and Docker use `modernc.org/sqlite v1.36.3`, a BSD-3-Clause `database/sql` driver and Go port of SQLite 3.49.0 without CGO, with documented Linux ARM64 support. It requires Go 1.23 and preserves the project declaration of Go 1.24.4. The standard library does not provide a SQLite driver. This choice avoids a C compiler and a system SQLite installation at the cost of a larger module tree and first compilation.
 
 The [pinned version documentation](https://pkg.go.dev/modernc.org/sqlite@v1.36.3) includes platform support, licensing, changelog and upstream links. The pinned version is for reproducibility, not a claim that it is the latest release. Updates require reviewing Go compatibility, security notices, tests and migrations before distribution. CI checks reachable Go vulnerabilities with pinned govulncheck v1.9.0. No external security audit is claimed.
+
+Android uses [go-sqlite3 v1.14.53](https://pkg.go.dev/github.com/mattn/go-sqlite3@v1.14.53), an MIT-licensed driver with bundled public-domain SQLite 3.54.1. It builds with the Android NDK for ARM64 and x86-64 and uses Bionic file operations inside the app sandbox. Both drivers use the same schema and deterministic search function. Android backup inspection keeps the connection read-only with query-only mode and disables trusted schema.
 
 Runtime transitive dependencies are listed in `go.mod`: `modernc.org/libc`, `mathutil`, `memory`, `golang.org/x/sys`, `x/exp`, `github.com/google/uuid`, `dustin/go-humanize`, `mattn/go-isatty`, `ncruces/go-strftime` and `remyoudompheng/bigfft`. Their permissive BSD/MIT notices are retained in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), embedded and linked from the footer alongside the project AGPL. Original SQLite is public domain. `go.sum` also records dependencies used by upstream tests/tools. Keep `modernc.org/libc` aligned with the driver; do not update it independently.
 
