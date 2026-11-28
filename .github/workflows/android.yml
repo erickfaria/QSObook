@@ -78,7 +78,18 @@ jobs:
           printf 'no\n' | avdmanager create avd -n qsobook-ci -k 'system-images;android-36;default;x86_64'
           emulator -avd qsobook-ci -no-window -no-boot-anim -no-snapshot -no-audio -no-metrics -gpu swiftshader -port 5556 > "$RUNNER_TEMP/qsobook-emulator.log" 2>&1 &
           emulator_pid=$!
-          trap 'adb -s emulator-5556 emu kill || kill "$emulator_pid"; tail -40 "$RUNNER_TEMP/qsobook-emulator.log"' EXIT
+          cleanup() {
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              adb -s emulator-5556 logcat -b crash -d -t 250 || true
+              sed -n '1,100p' app/build/outputs/androidTest-results/connected/debug/TEST-*.xml 2>/dev/null || true
+            fi
+            adb -s emulator-5556 emu kill || kill "$emulator_pid" || true
+            if [ "$status" -ne 0 ]; then
+              grep -v 'androidboot.qemu.adb.pubkey' "$RUNNER_TEMP/qsobook-emulator.log" | tail -25 || true
+            fi
+          }
+          trap cleanup EXIT
           export ANDROID_SERIAL=emulator-5556
           timeout 180 adb wait-for-device
           for attempt in $(seq 1 60); do
